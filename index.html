@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfcfb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>自律成长表</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f9f9f7; --surface:#fcfcfb; --surface-2:#f0efec;
+  --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --line:#e1e0d9; --axis:#c3c2b7;
+  --accent:#2a78d6; --accent-ink:#1c5cab; --accent-wash:rgba(42,120,214,.10);
+  --good:#0ca30c; --good-text:#006300; --warn:#fab219; --bad:#d03b3b;
+  --heat0:#f0efec; --heat1:#cde2fb; --heat2:#9ec5f4; --heat3:#6da7ec; --heat4:#3987e5; --heat5:#1c5cab;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(11,11,11,.04), 0 6px 18px rgba(11,11,11,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#0d0d0d; --surface:#1a1a19; --surface-2:#242423;
+    --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --line:#2c2c2a; --axis:#383835;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-wash:rgba(57,135,229,.16);
+    --good:#0ca30c; --good-text:#0ca30c; --warn:#fab219; --bad:#e66767;
+    --heat0:#242423; --heat1:#17304f; --heat2:#1c4a80; --heat3:#256abf; --heat4:#3987e5; --heat5:#86b6ef;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"HarmonyOS Sans SC","HarmonyOS Sans","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.45;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+button, input, select, textarea{font:inherit; color:inherit;}
+button{cursor:pointer; background:none; border:none; padding:0;}
+#app{max-width:520px; margin:0 auto; position:relative;}
+.appbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:var(--bg); border-bottom:1px solid var(--line);
+}
+.appbar .ttl{font-size:15px; font-weight:650; letter-spacing:.02em;}
+.appbar .sub{font-size:11px; color:var(--muted); margin-top:1px;}
+.icon-btn{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:var(--ink2);}
+.icon-btn:active{background:var(--surface-2);}
+.page{padding:12px 16px 24px;}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.card-title{font-size:14px; font-weight:650; display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px;}
+.card-title .muted{font-weight:400; font-size:11.5px;}
+.muted{color:var(--muted);}
+.sec{font-size:12px; font-weight:600; color:var(--muted); margin:18px 2px 8px; letter-spacing:.06em;}
+.empty{padding:14px 4px; color:var(--muted); font-size:13px;}
+.note{font-size:12px; color:var(--ink2); background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-bottom:10px;}
+.note.ok{background:var(--accent-wash); color:var(--accent-ink);}
+
+/* today */
+.hero{display:flex; align-items:center; gap:16px;}
+.ring{width:94px; height:94px; flex:none;}
+.ring-bg{fill:none; stroke:var(--surface-2); stroke-width:8;}
+.ring-fg{fill:none; stroke:var(--accent); stroke-width:8; stroke-linecap:round; transition:stroke-dasharray .4s ease;}
+.ring-num{font-size:25px; font-weight:650; fill:var(--ink);}
+.ring-sub{font-size:9.5px; fill:var(--muted);}
+.hero-info{flex:1; min-width:0;}
+.hero-label{font-size:11.5px; color:var(--muted);}
+.hero-big{font-size:17px; font-weight:650; margin:2px 0 4px;}
+.hero-sub{font-size:12px; color:var(--ink2);}
+.hero-balance{font-size:12px; color:var(--muted); margin-top:4px;}
+.hero-balance b{color:var(--accent-ink); font-weight:650;}
+
+.habit{padding:10px 12px; margin-bottom:10px;}
+.h-top{display:flex; align-items:center; gap:10px;}
+.h-ico{width:36px; height:36px; flex:none; border-radius:12px; background:var(--surface-2); display:grid; place-items:center; color:var(--ink2);}
+.h-ico .ic{width:20px; height:20px;}
+.h-txt{flex:1; min-width:0;}
+.h-name{font-size:14.5px; font-weight:600;}
+.h-sub{font-size:11.5px; color:var(--muted); margin-top:1px;}
+.check{width:42px; height:42px; flex:none; border-radius:50%; border:2px solid var(--axis); display:grid; place-items:center; color:transparent; transition:all .15s ease;}
+.check .ic{width:22px; height:22px;}
+.check.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.h-extra{display:flex; align-items:center; gap:8px; margin-top:10px; padding-left:46px; flex-wrap:wrap;}
+.h-extra input[type=number], .h-extra input[type=time], .h-extra input[type=text]{
+  border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:6px 8px; width:92px; font-size:14px;
+}
+.h-extra input[type=time]{width:110px;}
+.unit{font-size:12px; color:var(--muted); margin-left:-4px;}
+.quick{display:flex; gap:6px; margin-left:auto;}
+.quick button{font-size:12px; padding:5px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink2);}
+.quick button:active{background:var(--accent-wash); color:var(--accent-ink);}
+.chips{display:flex; gap:6px; flex-wrap:wrap;}
+.chip{font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink2);}
+.chip.on{background:var(--accent-wash); border-color:var(--accent); color:var(--accent-ink); font-weight:600;}
+.hint{font-size:11.5px; color:var(--muted); margin-left:auto;}
+
+.wrow{display:flex; align-items:center; gap:10px; padding:6px 0; font-size:13px;}
+.wrow .wn{width:44px; color:var(--ink2);}
+.wrow .wbar{flex:1; height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden;}
+.wrow .wbar i{display:block; height:100%; background:var(--accent); border-radius:999px;}
+.wrow .wv{width:92px; text-align:right; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums;}
+.wrow .wt{width:18px; color:var(--muted); text-align:center;}
+.wrow.done .wt{color:var(--good);}
+.wrow .wt .ic{width:15px; height:15px;}
+
+/* calendar */
+.cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+.cal-head .m{font-size:15px; font-weight:650;}
+.cal-nav{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:var(--ink2);}
+.cal-nav:active{background:var(--surface-2);}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+.cal-dow{text-align:center; font-size:11px; color:var(--muted); padding:4px 0 6px;}
+.cal-cell{background:none; border-radius:10px; padding:5px 4px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; min-height:44px; border:1px solid transparent;}
+.cal-cell .cal-num{font-size:12.5px; color:var(--ink2); font-variant-numeric:tabular-nums;}
+.cal-cell .cal-bar{width:100%; height:6px; border-radius:999px; background:var(--heat0);}
+.cal-cell.h1 .cal-bar{background:var(--heat1);}
+.cal-cell.h2 .cal-bar{background:var(--heat2);}
+.cal-cell.h3 .cal-bar{background:var(--heat3);}
+.cal-cell.h4 .cal-bar{background:var(--heat4);}
+.cal-cell.h5 .cal-bar{background:var(--heat5);}
+.cal-cell.today{border-color:var(--accent);}
+.cal-cell.today .cal-num{color:var(--accent-ink); font-weight:650;}
+.cal-cell.out{opacity:.32;}
+.cal-cell.future{opacity:.45;}
+.cal-cell .cal-tag{font-size:8.5px; line-height:1; color:var(--accent-ink); height:9px;}
+.cal-legend{display:flex; align-items:center; gap:6px; justify-content:flex-end; font-size:11px; color:var(--muted); margin-top:8px;}
+.cal-legend i{width:14px; height:8px; border-radius:3px; display:inline-block;}
+.cal-legend .l0{background:var(--heat0)} .cal-legend .l1{background:var(--heat1)} .cal-legend .l2{background:var(--heat2)} .cal-legend .l3{background:var(--heat3)} .cal-legend .l4{background:var(--heat4)} .cal-legend .l5{background:var(--heat5)}
+.cal-sum{display:flex; gap:14px; font-size:12.5px; color:var(--ink2); margin-top:10px;}
+.cal-sum b{font-weight:650; color:var(--ink);}
+
+/* sheet */
+.sheet-backdrop{position:fixed; inset:0; background:rgba(11,11,11,.38); z-index:50;}
+.sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:51; max-width:520px; margin:0 auto;
+  background:var(--surface); border-radius:20px 20px 0 0; padding:10px 16px calc(20px + env(safe-area-inset-bottom));
+  max-height:78vh; overflow:auto; box-shadow:0 -8px 30px rgba(11,11,11,.18);
+}
+.sheet-handle{width:38px; height:4px; border-radius:999px; background:var(--axis); margin:2px auto 10px;}
+.sheet h3{margin:0 0 2px; font-size:15px;}
+.sheet .s-sub{font-size:12px; color:var(--muted); margin-bottom:8px;}
+.srow{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line);}
+.srow .sn{flex:1; font-size:13.5px;}
+.srow .ss{font-size:12px; color:var(--muted);}
+.srow .ss.ok{color:var(--good-text);}
+
+/* stats */
+.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 10px 9px; box-shadow:var(--shadow);}
+.tile-num{font-size:19px; font-weight:650; line-height:1.2;}
+.tile-num small{font-size:11px; font-weight:500; color:var(--muted); margin-left:2px;}
+.tile-label{font-size:11px; color:var(--muted); margin-top:2px;}
+.hero .hero-num, .hero-big{font-weight:650;}
+.big-num{font-size:34px; font-weight:650; line-height:1.1; letter-spacing:-.01em;}
+.big-num small{font-size:12px; color:var(--muted); font-weight:500; margin-left:4px;}
+.chart-card{padding-bottom:10px;}
+.chart{width:100%; height:auto; display:block; overflow:visible;}
+.chart .grid{stroke:var(--line); stroke-width:1;}
+.chart .refline{stroke:var(--muted); stroke-width:1;}
+.chart .line{fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
+.chart .area{fill:var(--accent); opacity:.10;}
+.chart .dot{fill:var(--accent); stroke:var(--surface); stroke-width:2;}
+.chart .bar{fill:var(--accent); transition:opacity .15s ease;}
+.chart .bar-g:hover .bar, .chart .bar-g:active .bar{opacity:.72;}
+.chart .ax{fill:var(--muted); font-size:9.5px; font-variant-numeric:tabular-nums;}
+.chart .val{fill:var(--ink); font-size:10.5px; font-weight:650;}
+.chart .ref{fill:var(--muted); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round;}
+.chart .cross{stroke:var(--axis); stroke-width:1;}
+.chart .focus-dot{fill:var(--accent); stroke:var(--surface); stroke-width:2;}
+.tbl{margin-top:8px; font-size:12px;}
+.tbl summary{color:var(--muted); cursor:pointer; padding:4px 0;}
+.tbl table{width:100%; border-collapse:collapse; margin-top:4px; font-variant-numeric:tabular-nums;}
+.tbl th,.tbl td{text-align:right; padding:5px 4px; border-bottom:1px solid var(--line); font-weight:400;}
+.tbl th{color:var(--muted); font-size:11px;}
+.tbl th:first-child,.tbl td:first-child{text-align:left;}
+.chart-tip{
+  position:fixed; z-index:80; pointer-events:none; background:var(--ink); color:var(--bg);
+  padding:6px 10px; border-radius:9px; font-size:12px; line-height:1.3; box-shadow:0 4px 14px rgba(0,0,0,.22);
+  max-width:180px;
+}
+.chart-tip .tip-val{font-weight:650; font-size:13px;}
+.chart-tip .tip-sub{opacity:.75; font-size:11px;}
+
+/* rewards */
+.meter{height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; margin:8px 0 4px;}
+.meter i{display:block; height:100%; background:var(--accent); border-radius:999px;}
+.reward-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line);}
+.reward-row:first-of-type{border-top:none;}
+.reward-row .rn{flex:1; min-width:0;}
+.reward-row .rname{font-size:13.5px; font-weight:550;}
+.reward-row .rcost{font-size:11.5px; color:var(--muted); margin-top:1px;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:9px 14px; border-radius:12px; background:var(--surface-2); color:var(--ink); font-size:13px; font-weight:550;
+  border:1px solid transparent; white-space:nowrap;
+}
+.btn:active{opacity:.75;}
+.btn.primary{background:var(--accent); color:#fff;}
+.btn.small{padding:6px 11px; font-size:12px; border-radius:10px;}
+.btn.ghost{background:transparent; border-color:var(--line);}
+.btn.danger{color:var(--bad); background:transparent; border-color:var(--line);}
+.btn[disabled]{opacity:.38; pointer-events:none;}
+.btn.wide{width:100%;}
+.rules{font-size:11.5px; color:var(--muted); line-height:1.6;}
+.add-form{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+.add-form input, .add-form select{border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:7px 8px; font-size:13px;}
+.add-form input[name=name]{flex:1; min-width:110px;}
+.add-form input[name=cost]{width:76px;}
+.add-form select{width:66px;}
+
+/* goals */
+.row-between{display:flex; align-items:flex-end; justify-content:space-between; gap:10px;}
+.qcard .q-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:4px;}
+.qcard .q-title{font-size:14px; font-weight:650;}
+.qcard .q-period{font-size:11.5px; color:var(--muted);}
+.qrow{display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line);}
+.qrow .qi{width:20px; height:20px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); color:var(--muted);}
+.qrow .qi .ic{width:13px; height:13px;}
+.qrow.ok .qi{background:var(--good); color:#fff;}
+.qrow .qtxt{flex:1; min-width:0;}
+.qrow .qname{font-size:13px; font-weight:550;}
+.qrow .qdesc{font-size:11.5px; color:var(--muted); margin-top:1px;}
+.qrow .qright{flex:none;}
+.pill{font-size:11px; padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--muted); white-space:nowrap;}
+.pill.ok{background:var(--accent-wash); color:var(--accent-ink); font-weight:550;}
+.q-unlock{margin-top:8px; font-size:12px; padding:8px 10px; border-radius:10px; background:var(--accent-wash); color:var(--accent-ink);}
+.plan-arrow{font-size:12px; color:var(--muted); text-align:right;}
+.prog-line{display:flex; align-items:center; gap:8px; padding:7px 0; font-size:12.5px;}
+.prog-line .pn{flex:1; min-width:0;}
+.prog-line .pv{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap;}
+.prog-line .pm{width:56px; height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden; flex:none;}
+.prog-line .pm i{display:block; height:100%; background:var(--accent); border-radius:999px;}
+.prog-line .pm.ok i{background:var(--good);}
+.badges{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.badge{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 6px 8px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px;}
+.badge .b-ico{font-size:22px; line-height:1.2;}
+.badge .b-name{font-size:11px; font-weight:550;}
+.badge .b-date{font-size:9.5px; color:var(--muted);}
+.badge.locked{opacity:.34; filter:grayscale(1);}
+.badge.locked .b-name{color:var(--muted);}
+
+/* settings */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.fld{display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--muted);}
+.fld input, .fld select{border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:8px 9px; font-size:14px; color:var(--ink); width:100%;}
+.fld input[type=date], .fld input[type=time]{min-height:38px;}
+.savebar{margin-top:6px;}
+textarea#import-text{width:100%; min-height:80px; border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:8px; font-size:12px; margin:6px 0;}
+.dl{display:flex; flex-wrap:wrap; gap:8px;}
+
+/* nav */
+.bottomnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40; max-width:520px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(5,1fr); background:var(--surface); border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bottomnav button{display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0 7px; color:var(--muted); font-size:10.5px;}
+.bottomnav button .ic{width:22px; height:22px;}
+.bottomnav button.active{color:var(--accent-ink); font-weight:600;}
+.toast{
+  position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  background:var(--ink); color:var(--bg); padding:8px 14px; border-radius:999px; font-size:13px; z-index:90;
+  box-shadow:0 6px 20px rgba(0,0,0,.22); white-space:nowrap; pointer-events:none;
+}
+.ic{width:24px; height:24px; stroke-width:1.9; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; flex:none;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tip" class="chart-tip" hidden></div>
+<noscript><p style="padding:24px">自律成长表需要开启 JavaScript 才能使用。</p></noscript>
+<script>
+'use strict';
+
+/* ---------- 日期工具 ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const parseYmd = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12, 0, 0); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const addMonths = (s, n) => {
+  const d = parseYmd(s); const day = d.getDate();
+  const t = new Date(d.getFullYear(), d.getMonth() + n, 1, 12);
+  const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  t.setDate(Math.min(day, last)); return ymd(t);
+};
+const dow = s => parseYmd(s).getDay();
+const weekStart = s => addDays(s, -((dow(s) + 6) % 7));
+const diffDays = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 86400000);
+const lastDayOfMonth = m => { const p = m.split('-').map(Number); return new Date(p[0], p[1], 0).getDate(); };
+const nextMonthStr = m => { const p = m.split('-').map(Number); return ymd(new Date(p[0], p[1], 1, 12)).slice(0, 7); };
+const fmtMD = s => { const p = s.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+const fmtCN = s => { const p = s.split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; };
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const fmtNum = n => { const v = Math.round(Number(n) * 10) / 10; return String(v); };
+const fmtInt = n => Math.round(Number(n)).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- 常量 ---------- */
+const LS_KEY = 'selfdiscipline.v1';
+const DAILY_KEYS = ['strength', 'run', 'sleep', 'diet', 'learn'];
+const HABITS = {
+  strength: { name: '力训', icon: 'dumbbell' },
+  run: { name: '跑步', icon: 'activity' },
+  sleep: { name: '早睡', icon: 'moon' },
+  diet: { name: '饮食', icon: 'bowl' },
+  learn: { name: '学习', icon: 'book' }
+};
+const IC = {
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>',
+  gear: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  close: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chevL: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevR: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  dumbbell: '<svg class="ic" viewBox="0 0 24 24"><path d="M6.5 9v6M4 10v4M17.5 9v6M20 10v4M6.5 12h11"/></svg>',
+  activity: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/></svg>',
+  moon: '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  bowl: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1 1-1 1-2M12 8c0-1 1-1 1-2M16 8c0-1 1-1 1-2"/></svg>',
+  book: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/></svg>',
+  scale: '<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.6-2.2"/></svg>',
+  navToday: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.3 12.4l2.6 2.6 4.8-5.4"/></svg>',
+  navCal: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  navStats: '<svg class="ic" viewBox="0 0 24 24"><path d="M5.5 20v-6M12 20V6M18.5 20v-9M3 20h18"/></svg>',
+  navGift: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12M12 8v13"/><path d="M12 8c-2 0-4-1-4-2.7C8 4 9 3 10 3c2 0 2 3 2 5zm0 0c2 0 4-1 4-2.7C16 4 15 3 14 3c-2 0-2 3-2 5z"/></svg>',
+  navTarget: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'
+};
+const DEFAULT_REWARDS = () => ([
+  { id: 'coffee', name: '咖啡一杯', cost: 35, tier: '小' },
+  { id: 'movie', name: '电影票一张', cost: 60, tier: '小' },
+  { id: 'meal', name: '一顿好饭', cost: 200, tier: '小' },
+  { id: 'massage', name: '按摩/足浴 60 分钟', cost: 200, tier: '小' },
+  { id: 'spa', name: 'SPA', cost: 400, tier: '中' },
+  { id: 'gadget', name: '数码小物', cost: 500, tier: '中' },
+  { id: 'shoes', name: '跑鞋/运动装备', cost: 600, tier: '中' },
+  { id: 'hotel', name: '好酒店一晚', cost: 1200, tier: '大' },
+  { id: 'trip', name: '周末短途旅行', cost: 1500, tier: '大' },
+  { id: 'course', name: '兴趣课程', cost: 1500, tier: '大' }
+]);
+
+/* ---------- 状态 ---------- */
+function defaultState() {
+  const start = '2026-12-23';
+  return {
+    v: 1,
+    settings: {
+      startDate: start,
+      sleepCutoff: '22:30',
+      weightStart: null,
+      weightGoal: null,
+      goalDate: addDays(addMonths(start, 6), -1),
+      rewardCap: 1500,
+      thr: {
+        strengthMin: 40, runDailyKm: 3, run10Km: 10, runWeeklyKm: 21,
+        sleepWeeklyDays: 6, dietWeeklyDays: 5, learnWeeklyDays: 5, learnMin: 45,
+        weighWeeklyCount: 2, monthRate: 80, makeupPerMonth: 2,
+        quarterLossKg: 6, quarterSleepWeeks: 10, quarterPerfectWeeks: 8,
+        annualRunKm: 600, annualStrengthDays: 120, annualSleepPct: 60, annualMaintainDays: 90
+      },
+      pts: {
+        item: 10, perfect: 20, run10: 50, weekly: 30, weighWeekly: 20, weeklyPerfect: 50,
+        streak7: 30, streak14: 50, streak30: 100, streak4w: 100, streak12w: 300,
+        month: 100, quarter: 300
+      },
+      rewards: DEFAULT_REWARDS()
+    },
+    days: {},
+    claims: {},
+    annualClaims: {},
+    redemptions: []
+  };
+}
+function normalize(st) {
+  const def = defaultState();
+  if (!st || typeof st !== 'object') return def;
+  const s = st.settings || {};
+  return {
+    v: 1,
+    settings: {
+      startDate: s.startDate || def.settings.startDate,
+      sleepCutoff: s.sleepCutoff || '22:30',
+      weightStart: s.weightStart == null ? null : Number(s.weightStart),
+      weightGoal: s.weightGoal == null ? null : Number(s.weightGoal),
+      goalDate: s.goalDate || def.settings.goalDate,
+      rewardCap: s.rewardCap == null ? 1500 : Number(s.rewardCap),
+      thr: Object.assign({}, def.settings.thr, s.thr || {}),
+      pts: Object.assign({}, def.settings.pts, s.pts || {}),
+      rewards: Array.isArray(s.rewards) && s.rewards.length ? s.rewards : def.settings.rewards
+    },
+    days: st.days && typeof st.days === 'object' ? st.days : {},
+    claims: st.claims && typeof st.claims === 'object' ? st.claims : {},
+    annualClaims: st.annualClaims && typeof st.annualClaims === 'object' ? st.annualClaims : {},
+    redemptions: Array.isArray(st.redemptions) ? st.redemptions : []
+  };
+}
+let STATE = (() => {
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {}
+  return defaultState();
+})();
+const TODAY = ymd(new Date());
+let ui = { tab: 'today', calMonth: TODAY.slice(0, 7), daySheet: null, settings: false };
+let CHART_DATA = {};
+let LAST = null;
+let toastTimer = null;
+
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(STATE)); } catch (e) {} }
+function ensureDay(ds) { if (!STATE.days[ds]) STATE.days[ds] = {}; return STATE.days[ds]; }
+
+/* ---------- 核心逻辑 ---------- */
+function habitDone(day, key, cfg) {
+  if (!day) return false;
+  switch (key) {
+    case 'strength': return !!(day.strength && day.strength.done);
+    case 'run': return (Number(day.run && day.run.km) || 0) >= cfg.runDailyKm - 1e-9;
+    case 'sleep': return !!(day.sleep && day.sleep.onTime);
+    case 'diet': return !!(day.diet && day.diet.regular && day.diet.protein && day.diet.nosugar);
+    case 'learn': return !!(day.learn && day.learn.done);
+  }
+  return false;
+}
+function habitClean(day, key, cfg) { return habitDone(day, key, cfg) && !(day && day.madeUp && day.madeUp[key]); }
+function isPerfectDay(state, ds) {
+  const day = state.days[ds]; if (!day) return false;
+  const cfg = state.settings.thr;
+  if (DAILY_KEYS.some(k => day.madeUp && day.madeUp[k])) return false;
+  return DAILY_KEYS.every(k => habitDone(day, k, cfg));
+}
+function dayScore(state, ds) {
+  const day = state.days[ds]; if (!day) return 0;
+  const cfg = state.settings.thr, p = state.settings.pts;
+  let sc = 0, n = 0, anyMade = false;
+  for (const k of DAILY_KEYS) {
+    if (habitDone(day, k, cfg)) { sc += Number(p.item) || 0; n++; if (day.madeUp && day.madeUp[k]) anyMade = true; }
+  }
+  if (n === 5 && !anyMade) sc += Number(p.perfect) || 0;
+  if ((Number(day.run && day.run.km) || 0) >= cfg.run10Km - 1e-9) sc += Number(p.run10) || 0;
+  return sc;
+}
+function streakBonus(L, pts) {
+  let b = 0;
+  if (L >= 7) b += Number(pts.streak7) || 0;
+  if (L >= 14) b += Number(pts.streak14) || 0;
+  if (L >= 30) b += (Number(pts.streak30) || 0) * (1 + Math.floor((L - 30) / 30));
+  return b;
+}
+function weekInfo(state, W, today) {
+  const cfg = state.settings.thr, s = state.settings;
+  const c = { strength: 0, runKm: 0, sleepDays: 0, dietDays: 0, learnDays: 0, weigh: 0, perfectDays: 0 };
+  for (let i = 0; i < 7; i++) {
+    const ds = addDays(W, i);
+    if (ds < s.startDate || ds > today) continue;
+    const day = state.days[ds]; if (!day) continue;
+    if (habitDone(day, 'strength', cfg)) c.strength++;
+    c.runKm += Number(day.run && day.run.km) || 0;
+    if (habitDone(day, 'sleep', cfg)) c.sleepDays++;
+    if (habitDone(day, 'diet', cfg)) c.dietDays++;
+    if (habitDone(day, 'learn', cfg)) c.learnDays++;
+    if (typeof day.weight === 'number') c.weigh++;
+    if (isPerfectDay(state, ds)) c.perfectDays++;
+  }
+  c.runKm = Math.round(c.runKm * 10) / 10;
+  const goals = {
+    strength: c.strength >= 3,
+    run: c.runKm >= cfg.runWeeklyKm - 1e-9,
+    sleep: c.sleepDays >= cfg.sleepWeeklyDays,
+    diet: c.dietDays >= cfg.dietWeeklyDays,
+    learn: c.learnDays >= cfg.learnWeeklyDays,
+    weigh: c.weigh >= cfg.weighWeeklyCount
+  };
+  const achieved = Object.keys(goals).filter(k => goals[k]).length;
+  const isWarmup = (W === weekStart(s.startDate) && s.startDate !== W);
+  const complete = addDays(W, 6) < today;
+  return Object.assign(c, { W, end: addDays(W, 6), goals, achieved, perfect: achieved === 6, isWarmup, complete, points: 0, streakBonus: 0 });
+}
+function quarterInfo(state, i, today, weeks, weights) {
+  const s = state.settings, cfg = s.thr;
+  const qStart = addMonths(s.startDate, 3 * i);
+  const qEnd = addDays(addMonths(s.startDate, 3 * (i + 1)), -1);
+  const qWeeks = weeks.filter(w => w.W >= qStart && w.W <= qEnd && !w.isWarmup);
+  const doneWeeks = qWeeks.filter(w => w.complete);
+  const sleepWeeks = doneWeeks.filter(w => w.goals.sleep).length;
+  const perfectWeeks = doneWeeks.filter(w => w.perfect).length;
+  let wTarget = null;
+  if (s.weightStart != null) {
+    wTarget = i < 2 ? Math.round((s.weightStart - cfg.quarterLossKg * (i + 1)) * 10) / 10 : (s.weightGoal != null ? s.weightGoal : Math.round((s.weightStart - 12) * 10) / 10);
+  }
+  let wAuto = false, wBest = null;
+  if (wTarget != null) {
+    for (const e of weights) {
+      if (e.date >= qStart && e.date <= qEnd && e.date <= today) {
+        if (wBest == null || e.weight < wBest) wBest = e.weight;
+        if (e.weight <= wTarget + 1e-9) wAuto = true;
+      }
+    }
+  }
+  const keys = ['weight', 'sleep', 'sport', 'language'];
+  const claimed = {}; let allClaimed = true, allDate = null;
+  for (const k of keys) {
+    const c = state.claims['q' + (i + 1) + '-' + k];
+    claimed[k] = c || null;
+    if (!c) allClaimed = false; else if (!allDate || c.date > allDate) allDate = c.date;
+  }
+  return {
+    i, start: qStart, end: qEnd, weeksTotal: qWeeks.length, doneWeeks: doneWeeks.length,
+    sleepWeeks, perfectWeeks, sleepTarget: cfg.quarterSleepWeeks, perfectTarget: cfg.quarterPerfectWeeks,
+    weightTarget: wTarget, weightBest: wBest, weightAuto: wAuto, claimed, allClaimed, allDate,
+    status: today < qStart ? 'future' : (today > qEnd ? 'ended' : 'active'),
+    auto: { weight: wAuto, sleep: sleepWeeks >= cfg.quarterSleepWeeks, sport: perfectWeeks >= cfg.quarterPerfectWeeks, language: false }
+  };
+}
+function annualInfo(state, today, res) {
+  const s = state.settings, cfg = s.thr;
+  const end = addDays(addMonths(s.startDate, 12), -1);
+  const doneWeeks = res.weeks.filter(w => w.complete && !w.isWarmup);
+  const sleepWeeks = doneWeeks.filter(w => w.goals.sleep).length;
+  const sleepPct = doneWeeks.length ? Math.round(sleepWeeks / doneWeeks.length * 100) : 0;
+  let wReached = null, maintainDays = 0, weightDone = false;
+  if (s.weightStart != null && s.weightGoal != null && res.latestWeight != null) {
+    const hit = res.weights.find(e => e.weight <= s.weightGoal + 1e-9);
+    if (hit) {
+      wReached = hit.date;
+      maintainDays = Math.max(0, diffDays(hit.date, today));
+      weightDone = maintainDays >= cfg.annualMaintainDays && res.latestWeight <= s.weightGoal + 1e-9;
+    }
+  }
+  const languageClaimed = !!state.annualClaims.language;
+  const items = [
+    { key: 'weight', name: '体重达标并保持 ' + cfg.annualMaintainDays + ' 天', done: weightDone,
+      detail: wReached ? (weightDone ? '已保持 ' + maintainDays + ' 天' : '首次达标 ' + fmtMD(wReached) + ' · 已保持 ' + maintainDays + '/' + cfg.annualMaintainDays + ' 天') : '未达标' },
+    { key: 'sleep', name: '早睡达标周 ≥ ' + cfg.annualSleepPct + '%', done: doneWeeks.length > 0 && sleepPct >= cfg.annualSleepPct,
+      detail: sleepWeeks + '/' + doneWeeks.length + ' 周（' + sleepPct + '%）', pct: sleepPct },
+    { key: 'run', name: '年度跑量 ≥ ' + cfg.annualRunKm + ' km', done: res.totalRunKm >= cfg.annualRunKm,
+      detail: fmtNum(res.totalRunKm) + ' / ' + cfg.annualRunKm + ' km', pct: Math.min(100, res.totalRunKm / cfg.annualRunKm * 100) },
+    { key: 'strength', name: '年度力训 ≥ ' + cfg.annualStrengthDays + ' 次', done: res.strengthDays >= cfg.annualStrengthDays,
+      detail: res.strengthDays + ' / ' + cfg.annualStrengthDays + ' 次', pct: Math.min(100, res.strengthDays / cfg.annualStrengthDays * 100) },
+    { key: 'language', name: '英语 C1 + 印地语 B1 自评达成', done: languageClaimed, manual: true,
+      detail: languageClaimed ? '已标记达成' : '未达成' }
+  ];
+  return { end, items, unlocked: items.every(x => x.done) };
+}
+function compute() {
+  const state = STATE, today = TODAY, s = state.settings, cfg = s.thr, pts = s.pts;
+  const res = {
+    todayScore: 0, todayPerfect: false,
+    daily: 0, weekly: 0, streak: 0, monthly: 0, awards: 0, redeemed: 0, monthSpent: 0, balance: 0,
+    elapsedDays: 0, checkedDays: 0, perfectDays: 0, totalRunKm: 0, strengthDays: 0, sleepOnTime: 0,
+    weights: [], weeks: [], months: [], habit: {}, badges: [], quarters: [], annual: null,
+    latestWeight: null, firstMonth80: null, redemptions: state.redemptions
+  };
+  const dates = [];
+  if (today >= s.startDate) {
+    for (let d = s.startDate; d <= today && dates.length < 3700; d = addDays(d, 1)) dates.push(d);
+  }
+  res.elapsedDays = dates.length;
+  res.todayScore = dates.length ? dayScore(state, today) : 0;
+  res.todayPerfect = dates.length ? isPerfectDay(state, today) : false;
+
+  let firstAny = null, firstPerfect = null, perfectCount = 0, seventhPerfect = null;
+  let firstRun3 = null, firstRun10 = null;
+  for (const d of dates) {
+    const day = state.days[d]; if (!day) continue;
+    res.daily += dayScore(state, d);
+    const any = DAILY_KEYS.some(k => habitDone(day, k, cfg));
+    if (any) { res.checkedDays++; if (!firstAny) firstAny = d; }
+    if (isPerfectDay(state, d)) { perfectCount++; res.perfectDays++; if (!firstPerfect) firstPerfect = d; if (perfectCount === 7) seventhPerfect = d; }
+    const km = Number(day.run && day.run.km) || 0;
+    res.totalRunKm += km;
+    if (km >= cfg.runDailyKm - 1e-9 && !firstRun3) firstRun3 = d;
+    if (km >= cfg.run10Km - 1e-9 && !firstRun10) firstRun10 = d;
+    if (habitDone(day, 'strength', cfg)) res.strengthDays++;
+    if (habitDone(day, 'sleep', cfg)) res.sleepOnTime++;
+    if (typeof day.weight === 'number') { res.weights.push({ date: d, weight: day.weight }); }
+  }
+  res.totalRunKm = Math.round(res.totalRunKm * 10) / 10;
+  if (res.weights.length) res.latestWeight = res.weights[res.weights.length - 1].weight;
+
+  // 连击
+  for (const k of DAILY_KEYS) {
+    const runs = []; let curRun = 0, runStart = null, best = 0, first7 = null, first14 = null, first30 = null;
+    for (const d of dates) {
+      const day = state.days[d];
+      if (habitClean(day, k, cfg)) { if (curRun === 0) runStart = d; curRun++; if (curRun > best) best = curRun; }
+      else { if (curRun > 0) runs.push({ len: curRun, start: runStart }); curRun = 0; }
+    }
+    if (curRun > 0) runs.push({ len: curRun, start: runStart });
+    let cur = 0;
+    const todayOk = dates.length && habitClean(state.days[today], k, cfg);
+    let dcur = todayOk ? today : addDays(today, -1);
+    while (dcur >= s.startDate && habitClean(state.days[dcur], k, cfg)) { cur++; dcur = addDays(dcur, -1); }
+    let bonus = 0;
+    for (const r of runs) {
+      bonus += streakBonus(r.len, pts);
+      if (r.len >= 7 && !first7) first7 = addDays(r.start, 6);
+      if (r.len >= 14 && !first14) first14 = addDays(r.start, 13);
+      if (r.len >= 30 && !first30) first30 = addDays(r.start, 29);
+    }
+    res.streak += bonus;
+    res.habit[k] = { cur, best, bonus, first7, first14, first30 };
+  }
+
+  // 周
+  let firstPW = null, first4W = null, prun = 0;
+  if (dates.length) {
+    const wk0 = weekStart(s.startDate);
+    for (let W = wk0; W <= weekStart(today); W = addDays(W, 7)) {
+      const wi = weekInfo(state, W, today);
+      if (wi.complete && !wi.isWarmup) {
+        let p = 0;
+        for (const k of ['strength', 'run', 'sleep', 'diet', 'learn']) if (wi.goals[k]) p += Number(pts.weekly) || 0;
+        if (wi.goals.weigh) p += Number(pts.weighWeekly) || 0;
+        if (wi.perfect) p += Number(pts.weeklyPerfect) || 0;
+        wi.points = p; res.weekly += p;
+        if (wi.perfect) {
+          prun++;
+          if (!firstPW) firstPW = wi.end;
+          if (prun % 4 === 0) { wi.streakBonus += Number(pts.streak4w) || 0; res.streak += Number(pts.streak4w) || 0; }
+          if (prun === 12) { wi.streakBonus += Number(pts.streak12w) || 0; res.streak += Number(pts.streak12w) || 0; }
+          if (prun >= 4 && !first4W) first4W = wi.end;
+        } else prun = 0;
+      }
+      res.weeks.push(wi);
+    }
+  }
+
+  // 月
+  if (dates.length) {
+    let m = s.startDate.slice(0, 7);
+    const curM = today.slice(0, 7);
+    for (let guard = 0; guard < 600; guard++) {
+      const mStart = m + '-01';
+      const mEnd = m + '-' + pad2(lastDayOfMonth(m));
+      const from = mStart < s.startDate ? s.startDate : mStart;
+      const to = mEnd < today ? mEnd : today;
+      let eligible = 0, perfect = 0;
+      for (let d = from; d <= to; d = addDays(d, 1)) { eligible++; if (isPerfectDay(state, d)) perfect++; }
+      const rate = eligible ? Math.round(perfect / eligible * 100) : 0;
+      const complete = mEnd < today;
+      const bonus = (complete && rate >= cfg.monthRate) ? (Number(pts.month) || 0) : 0;
+      res.monthly += bonus;
+      if (bonus && !res.firstMonth80) res.firstMonth80 = mEnd;
+      res.months.push({ key: m, eligible, perfect, rate, complete, bonus });
+      if (m === curM) break;
+      m = nextMonthStr(m);
+    }
+  }
+
+  // 奖励领取 & 兑换
+  for (const k in state.claims) { const c = state.claims[k]; res.awards += (c && Number(c.points)) || 0; }
+  for (const r of state.redemptions) {
+    res.redeemed += Number(r.cost) || 0;
+    if (String(r.date || '').slice(0, 7) === today.slice(0, 7)) res.monthSpent += Number(r.cost) || 0;
+  }
+  res.balance = res.daily + res.weekly + res.streak + res.monthly + res.awards - res.redeemed;
+  res.earned = res.daily + res.weekly + res.streak + res.monthly + res.awards;
+
+  // 季度 & 年度
+  res.quarters = [0, 1, 2, 3].map(i => quarterInfo(state, i, today, res.weeks, res.weights));
+  res.annual = annualInfo(state, today, res);
+
+  // 徽章
+  const badges = [];
+  const addB = (id, icon, name, desc, at) => badges.push({ id, icon, name, desc, unlocked: !!at, date: at || null });
+  addB('first', '🌱', '启程', '完成第一次打卡', firstAny);
+  addB('perfect', '⭐', '完美日', '首次五项全中', firstPerfect);
+  addB('perfect7', '🌟', '完美 7 天', '累计 7 个完美日', seventhPerfect);
+  addB('run3', '🏃', '3 公里达成', '单日跑步 ≥3 km', firstRun3);
+  addB('run10', '🏅', '10 公里俱乐部', '单日跑步 ≥10 km', firstRun10);
+  addB('s-strength', '💪', '力训 7 连击', '力训连续 7 天', res.habit.strength.first7);
+  addB('s-run', '👟', '跑步 7 连击', '跑步连续 7 天', res.habit.run.first7);
+  addB('s-sleep', '🌙', '早睡一周', '早睡连续 7 天', res.habit.sleep.first7);
+  addB('s-diet', '🥗', '饮食自律', '饮食三条连续 7 天', res.habit.diet.first7);
+  addB('s-learn', '📚', '学习之星', '学习连续 7 天', res.habit.learn.first7);
+  addB('pweek', '🗓️', '满贯一周', '首次周满贯', firstPW);
+  addB('fourweeks', '🔥', '连续四周满贯', '连续 4 周周满贯', first4W);
+  addB('month80', '📅', '月度全勤', '月达标率 ≥' + cfg.monthRate + '%', res.firstMonth80);
+  let w3 = null, w6 = null, wg = null;
+  if (s.weightStart != null) {
+    for (const e of res.weights) {
+      if (!w3 && e.weight <= s.weightStart - 3 + 1e-9) w3 = e.date;
+      if (!w6 && e.weight <= s.weightStart - 6 + 1e-9) w6 = e.date;
+      if (!wg && s.weightGoal != null && e.weight <= s.weightGoal + 1e-9) wg = e.date;
+    }
+  }
+  addB('w3', '⚖️', '减重 3 kg', '体重比起始 -3 kg', w3);
+  addB('w6', '⚖️', '减重 6 kg', '体重比起始 -6 kg', w6);
+  addB('wgoal', '🎯', '半年之约', '体重回到目标', wg);
+  res.quarters.forEach((q, i) => { if (q.allClaimed) addB('q' + (i + 1), '🏆', 'Q' + (i + 1) + ' 季度勋章', '季度 4 项里程碑全达成', q.allDate); });
+  if (res.annual.unlocked) addB('annual', '🎖️', '年度达成', '年度 5 项目标全部达成', today);
+  res.badges = badges;
+  return res;
+}
+
+/* ---------- 小工具 ---------- */
+function statusOf(day, cfg) {
+  const d = day || {};
+  return {
+    strength: !!(d.strength && d.strength.done),
+    run: (Number(d.run && d.run.km) || 0) >= cfg.runDailyKm - 1e-9,
+    sleep: !!(d.sleep && d.sleep.onTime),
+    diet: !!(d.diet && d.diet.regular && d.diet.protein && d.diet.nosugar),
+    learn: !!(d.learn && d.learn.done),
+    madeUp: d.madeUp || {}
+  };
+}
+function makeupUsedThisMonth() {
+  const m = TODAY.slice(0, 7); let n = 0;
+  for (const ds in STATE.days) {
+    if (!ds.startsWith(m)) continue;
+    const mu = STATE.days[ds].madeUp || {};
+    n += Object.keys(mu).filter(k => mu[k]).length;
+  }
+  return n;
+}
+function toast(msg) {
+  ui.toast = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    ui.toast = '';
+    const el = document.getElementById('toast'); if (el) el.remove();
+  }, 2200);
+}
+function showTip(title, value, clientX, clientY) {
+  const tip = document.getElementById('tip'); if (!tip) return;
+  tip.textContent = '';
+  const v = document.createElement('div'); v.className = 'tip-val'; v.textContent = value;
+  const t = document.createElement('div'); t.className = 'tip-sub'; t.textContent = title;
+  tip.appendChild(v); tip.appendChild(t); tip.hidden = false;
+  let left = clientX + 12, top = clientY - 52;
+  if (left + 160 > window.innerWidth) left = clientX - 160 - 12;
+  if (top < 8) top = clientY + 18;
+  tip.style.left = Math.max(6, left) + 'px'; tip.style.top = top + 'px';
+}
+function hideTip() { const tip = document.getElementById('tip'); if (tip) tip.hidden = true; }
+function niceStep(span, count) {
+  const raw = span / count; if (!(raw > 0)) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  let st; if (norm <= 1) st = 1; else if (norm <= 2) st = 2; else if (norm <= 5) st = 5; else st = 10;
+  return st * mag;
+}
+function niceScale(min, max, count) {
+  if (min === max) { min -= 1; max += 1; }
+  const step = niceStep(max - min, count || 4);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const ticks = []; for (let v = lo; v <= hi + step * 0.001; v += step) ticks.push(Math.round(v * 100) / 100);
+  return { lo, hi, ticks, step };
+}
+
+/* ---------- 图表 ---------- */
+function buildWeightChart(c) {
+  const entries = c.weights;
+  if (!entries.length) return '<div class="empty">还没有体重记录。去「今日」页记下第一笔体重。</div>';
+  const W = 320, H = 190, padL = 38, padR = 14, padT = 18, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const goal = STATE.settings.weightGoal;
+  const vals = entries.map(e => e.weight);
+  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  if (goal != null) { lo = Math.min(lo, goal); hi = Math.max(hi, goal); }
+  const sc = niceScale(lo - 0.5, hi + 0.5, 4);
+  const d0 = entries[0].date, d1 = entries[entries.length - 1].date;
+  const span = Math.max(1, diffDays(d0, d1));
+  const yOf = v => padT + (1 - (v - sc.lo) / (sc.hi - sc.lo)) * plotH;
+  const xOf = e => entries.length === 1 ? padL + plotW / 2 : padL + (diffDays(d0, e.date) / span) * plotW;
+  const pts = entries.map(e => ({ x: xOf(e), y: yOf(e.weight), date: e.date, weight: e.weight }));
+  let s = '<svg id="chart-weight" viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="体重趋势折线图">';
+  for (const t of sc.ticks) {
+    const y = yOf(t);
+    s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" class="grid"/>';
+    s += '<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" class="ax" text-anchor="end">' + fmtNum(t) + '</text>';
+  }
+  if (goal != null && goal >= sc.lo && goal <= sc.hi) {
+    const y = yOf(goal);
+    s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" class="refline"/>';
+    s += '<text x="' + (W - padR) + '" y="' + (y - 4).toFixed(1) + '" class="ref" text-anchor="end">目标 ' + fmtNum(goal) + '</text>';
+  }
+  s += '<text x="' + padL + '" y="' + (H - 8) + '" class="ax" text-anchor="start">' + fmtMD(d0) + '</text>';
+  if (entries.length > 1) s += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" class="ax" text-anchor="end">' + fmtMD(d1) + '</text>';
+  if (pts.length > 1) {
+    let d = '';
+    pts.forEach((p, i) => { d += (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ' '; });
+    s += '<path d="' + d + '" class="line"/>';
+  }
+  pts.forEach((p, i) => {
+    if (pts.length <= 24 || i === pts.length - 1 || p.weight === lo || p.weight === hi) {
+      s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" class="dot"/>';
+    }
+  });
+  const last = pts[pts.length - 1];
+  const anchor = last.x > W - padR - 34 ? 'end' : 'middle';
+  s += '<text x="' + last.x.toFixed(1) + '" y="' + (last.y - 10).toFixed(1) + '" class="val" text-anchor="' + anchor + '">' + fmtNum(last.weight) + ' kg</text>';
+  s += '<line id="w-cross" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" class="cross" visibility="hidden"/>';
+  s += '<circle id="w-focus" r="5" class="focus-dot" visibility="hidden"/>';
+  s += '<rect id="chart-weight-hit" x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + (plotH + 12) + '" fill="transparent"/>';
+  s += '</svg>';
+  CHART_DATA.weight = { pts, W, H };
+  return s;
+}
+function buildBarChart(id, data, yMax, ticks, target, targetLabel, ariaLabel) {
+  const W = 320, H = 180, padL = 34, padR = 10, padT = 18, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const n = data.length, band = plotW / n, bw = Math.min(24, band * 0.56);
+  const yOf = v => padT + (1 - v / yMax) * plotH;
+  const y0 = padT + plotH;
+  let s = '<svg id="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="' + esc(ariaLabel) + '">';
+  for (const t of ticks) {
+    const y = yOf(t);
+    s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" class="grid"/>';
+    s += '<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" class="ax" text-anchor="end">' + fmtNum(t) + '</text>';
+  }
+  if (target != null) {
+    const y = yOf(target);
+    s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" class="refline"/>';
+    if (targetLabel) s += '<text x="' + (padL + 4) + '" y="' + (y - 4).toFixed(1) + '" class="ref" text-anchor="start">' + esc(targetLabel) + '</text>';
+  }
+  data.forEach((d, i) => {
+    const cx = padL + band * (i + 0.5);
+    const v = Math.max(0, Math.min(yMax, d.value));
+    const y = yOf(v), h = y0 - y;
+    let bar = '';
+    if (h > 0.5) {
+      const x0 = cx - bw / 2, x1 = cx + bw / 2, r = Math.min(4, h, bw / 2);
+      bar = '<path class="bar" d="M ' + x0.toFixed(1) + ' ' + y0 + ' L ' + x0.toFixed(1) + ' ' + (y + r).toFixed(1) + ' Q ' + x0.toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x0 + r).toFixed(1) + ' ' + y.toFixed(1) + ' L ' + (x1 - r).toFixed(1) + ' ' + y.toFixed(1) + ' Q ' + x1.toFixed(1) + ' ' + y.toFixed(1) + ' ' + x1.toFixed(1) + ' ' + (y + r).toFixed(1) + ' L ' + x1.toFixed(1) + ' ' + y0 + ' Z"/>';
+    }
+    s += '<g class="bar-g"><rect x="' + (padL + band * i).toFixed(1) + '" y="' + padT + '" width="' + band.toFixed(1) + '" height="' + plotH + '" fill="transparent"/>' + bar + '</g>';
+    s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" class="ax" text-anchor="middle">' + esc(d.label) + '</text>';
+  });
+  const lastD = data[n - 1];
+  if (lastD && lastD.value > 0) {
+    const cx = padL + band * (n - 0.5);
+    const y = yOf(Math.min(yMax, lastD.value));
+    s += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" class="val" text-anchor="middle">' + esc(lastD.cap || fmtNum(lastD.value)) + '</text>';
+  }
+  s += '</svg>';
+  CHART_DATA[id] = { data, W, padL, band, plotW, plotTop: padT, plotH };
+  return s;
+}
+function simpleTable(headers, rows) {
+  let h = '<details class="tbl"><summary>查看数据表</summary><table><thead><tr>';
+  headers.forEach(x => { h += '<th>' + esc(x) + '</th>'; });
+  h += '</tr></thead><tbody>';
+  rows.forEach(r => { h += '<tr>'; r.forEach(c => { h += '<td>' + esc(c) + '</td>'; }); h += '</tr>'; });
+  return h + '</tbody></table></details>';
+}
+
+/* ---------- 页面：今日 ---------- */
+function ringHTML(c) {
+  const s = STATE.settings;
+  const maxToday = s.pts.item * 5 + s.pts.perfect + s.pts.run10;
+  const R = 34, C = 2 * Math.PI * R;
+  const pct = clamp(c.todayScore / maxToday, 0, 1);
+  return '<svg class="ring" viewBox="0 0 92 92" aria-hidden="true">' +
+    '<circle cx="46" cy="46" r="' + R + '" class="ring-bg"/>' +
+    '<circle cx="46" cy="46" r="' + R + '" class="ring-fg" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 46 46)"/>' +
+    '<text x="46" y="44" text-anchor="middle" class="ring-num">' + c.todayScore + '</text>' +
+    '<text x="46" y="59" text-anchor="middle" class="ring-sub">/ ' + maxToday + ' 分</text></svg>';
+}
+function checkBtn(key, done) {
+  return '<button class="check ' + (done ? 'on' : '') + '" data-action="toggle" data-key="' + key + '" aria-label="' + HABITS[key].name + '打卡" aria-pressed="' + done + '">' + (done ? IC.check : '') + '</button>';
+}
+function renderToday(c) {
+  const s = STATE.settings, cfg = s.thr, d = STATE.days[TODAY] || {};
+  const st = statusOf(d, cfg);
+  const dayIdx = TODAY >= s.startDate ? diffDays(s.startDate, TODAY) + 1 : 0;
+  const maxToday = s.pts.item * 5 + s.pts.perfect + s.pts.run10;
+  const remain = 5 - DAILY_KEYS.filter(k => habitDone(d, k, cfg)).length;
+  const wi = c.weeks.length ? c.weeks[c.weeks.length - 1] : weekInfo(STATE, weekStart(TODAY), TODAY);
+  const runKm = Number(d.run && d.run.km) || 0;
+  const hm = '今日 ' + TODAY.slice(5) + ' ' + WD[dow(TODAY)] + (dayIdx ? ' · 第 ' + dayIdx + ' 天' : '');
+  let h = '';
+  h += '<div class="appbar"><div><div class="ttl">自律成长表</div><div class="sub">' + fmtCN(TODAY) + ' ' + WD[dow(TODAY)] + (dayIdx ? ' · 第 ' + dayIdx + ' 天' : '') + '</div></div>' +
+    '<button class="icon-btn" data-action="open-settings" aria-label="设置">' + IC.gear + '</button></div>';
+  h += '<main class="page">';
+  if (TODAY < s.startDate) {
+    h += '<div class="note">计划从 ' + s.startDate + ' 开始。可以先去设置里确认参数。</div>';
+  }
+  // hero
+  h += '<section class="card hero">' + ringHTML(c) +
+    '<div class="hero-info">' +
+    '<div class="hero-label">今日得分</div>' +
+    '<div class="hero-big">' + (c.todayPerfect ? '完美日达成！' : (remain === 0 ? '差一天完美日' : '还有 ' + remain + ' 项待完成')) + '</div>' +
+    '<div class="hero-sub">' + (c.todayPerfect ? '今天已经全部拿下，明天继续。' : '完成 5 项还有额外 +' + s.pts.perfect + ' 分') + '</div>' +
+    '<div class="hero-balance">积分余额 <b>' + fmtInt(c.balance) + '</b> · 本周 ' + wi.achieved + '/6 项达标</div>' +
+    '</div></section>';
+
+  // 5 habits
+  const card = (key, sub, extra, done) =>
+    '<section class="card habit">' +
+      '<div class="h-top"><span class="h-ico">' + IC[HABITS[key].icon] + '</span>' +
+      '<div class="h-txt"><div class="h-name">' + HABITS[key].name + '</div><div class="h-sub">' + sub + '</div></div>' +
+      checkBtn(key, done) + '</div>' + (extra || '') + '</section>';
+
+  // strength
+  h += card('strength', '≥' + cfg.strengthMin + ' 分钟 · 周目标 3 次', '', st.strength);
+  // run
+  h += card('run', '≥' + cfg.runDailyKm + ' km · 周目标 ' + cfg.runWeeklyKm + ' km' + (runKm >= cfg.run10Km ? ' · 10km 加奖已得' : ''),
+    '<div class="h-extra"><input type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="公里数" value="' + (runKm || '') + '" data-change="run-km" aria-label="今日跑步公里数"><span class="unit">km</span>' +
+    '<span class="quick"><button data-action="set-run" data-km="' + cfg.runDailyKm + '">' + cfg.runDailyKm + '</button><button data-action="set-run" data-km="5">5</button><button data-action="set-run" data-km="' + cfg.run10Km + '">' + cfg.run10Km + '</button></span></div>',
+    st.run);
+  // sleep
+  const sleepTime = (d.sleep && d.sleep.time) || '';
+  h += card('sleep', s.sleepCutoff + ' 前熄灯上床 · 周目标 6/7 天',
+    '<div class="h-extra"><input type="time" value="' + sleepTime + '" data-change="sleep-time" aria-label="入睡时间"><span class="hint">' + (sleepTime ? (st.sleep ? '准时 ✓' : '晚于 ' + s.sleepCutoff) : '可不填，直接点右侧打勾') + '</span></div>', st.sleep);
+  // diet
+  const diet = d.diet || {};
+  h += card('diet', '三条全中才算 · 周目标 ≥' + cfg.dietWeeklyDays + ' 天',
+    '<div class="h-extra"><div class="chips">' +
+    '<button class="chip ' + (diet.regular ? 'on' : '') + '" data-action="toggle-diet" data-field="regular">三餐规律</button>' +
+    '<button class="chip ' + (diet.protein ? 'on' : '') + '" data-action="toggle-diet" data-field="protein">蛋白达标</button>' +
+    '<button class="chip ' + (diet.nosugar ? 'on' : '') + '" data-action="toggle-diet" data-field="nosugar">无含糖饮料</button>' +
+    '</div></div>', st.diet);
+  // learn
+  h += card('learn', '英语+印地语合计 ≥' + cfg.learnMin + ' 分钟 · 周目标 ≥' + cfg.learnWeeklyDays + ' 天', '', st.learn);
+
+  // weight
+  const wVal = typeof d.weight === 'number' ? d.weight : '';
+  h += '<section class="card habit"><div class="h-top"><span class="h-ico">' + IC.scale + '</span>' +
+    '<div class="h-txt"><div class="h-name">体重记录</div><div class="h-sub">每周 ≥' + cfg.weighWeeklyCount + ' 次 · 本周已称 ' + wi.weigh + '/' + cfg.weighWeeklyCount + ' 次</div></div>' +
+    '</div><div class="h-extra"><input type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="kg" value="' + wVal + '" data-change="weight" aria-label="今日体重"><span class="unit">kg</span>' +
+    '<span class="hint">' + (c.latestWeight != null ? '最近 ' + fmtNum(c.latestWeight) + ' kg' : '填一次即可') + '</span></div></section>';
+
+  // week progress
+  const goalsRows = [
+    ['力训', wi.strength, 3, '次', wi.goals.strength],
+    ['跑步', wi.runKm, cfg.runWeeklyKm, 'km', wi.goals.run],
+    ['早睡', wi.sleepDays, cfg.sleepWeeklyDays, '天', wi.goals.sleep],
+    ['饮食', wi.dietDays, cfg.dietWeeklyDays, '天', wi.goals.diet],
+    ['学习', wi.learnDays, cfg.learnWeeklyDays, '天', wi.goals.learn],
+    ['称重', wi.weigh, cfg.weighWeeklyCount, '次', wi.goals.weigh]
+  ];
+  h += '<section class="card week-card"><div class="card-title">本周进度 <span class="muted">' + fmtMD(wi.W) + ' – ' + fmtMD(wi.end) + '</span></div>';
+  if (wi.isWarmup) h += '<div class="note">启动周：只计日积分与连击，周目标从 ' + fmtMD(addDays(wi.W, 7)) + ' 这一周正式开始。</div>';
+  goalsRows.forEach(r => {
+    const pct = clamp(r[1] / r[2] * 100, 0, 100);
+    h += '<div class="wrow ' + (r[4] ? 'done' : '') + '"><span class="wn">' + r[0] + '</span><span class="wbar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="wv">' + fmtNum(r[1]) + '/' + r[2] + ' ' + r[3] + '</span><span class="wt">' + (r[4] ? IC.check : '') + '</span></div>';
+  });
+  h += '</section>';
+  h += '<p class="rules" style="padding:0 2px">点卡片右侧圆圈即可打卡；数据只存在本机，记得定期到设置里导出备份。</p>';
+  h += '</main>';
+  return h;
+}
+
+/* ---------- 页面：日历 ---------- */
+function renderCalendar(c) {
+  const s = STATE.settings;
+  const [y, m] = ui.calMonth.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const firstDow = (new Date(y, m - 1, 1, 12).getDay() + 6) % 7; // Monday-first
+  let h = '<div class="appbar"><div class="ttl">日历</div><button class="icon-btn" data-action="open-settings" aria-label="设置">' + IC.gear + '</button></div><main class="page">';
+  h += '<section class="card"><div class="cal-head">' +
+    '<button class="cal-nav" data-action="cal-prev" aria-label="上个月">' + IC.chevL + '</button>' +
+    '<div class="m">' + y + '年' + m + '月</div>' +
+    '<button class="cal-nav" data-action="cal-next" aria-label="下个月">' + IC.chevR + '</button></div>';
+  h += '<div class="cal-grid">';
+  ['一', '二', '三', '四', '五', '六', '日'].forEach(w => { h += '<div class="cal-dow">' + w + '</div>'; });
+  for (let i = 0; i < firstDow; i++) h += '<div></div>';
+  let mPerfect = 0, mChecked = 0, mEligible = 0;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = ui.calMonth + '-' + pad2(day);
+    const inRange = ds >= s.startDate && ds <= TODAY;
+    const dayData = STATE.days[ds];
+    const doneN = inRange && dayData ? DAILY_KEYS.filter(k => habitDone(dayData, k, s.thr)).length : 0;
+    const perfect = inRange && isPerfectDay(STATE, ds);
+    if (inRange) { mEligible++; if (perfect) mPerfect++; if (doneN > 0) mChecked++; }
+    let cls = 'cal-cell';
+    if (inRange) cls += ' h' + doneN; else if (ds < s.startDate) cls += ' out'; else cls += ' future';
+    if (ds === TODAY) cls += ' today';
+    const made = dayData && dayData.madeUp && Object.keys(dayData.madeUp).some(k => dayData.madeUp[k]);
+    h += '<button class="' + cls + '" data-action="open-day" data-date="' + ds + '" aria-label="' + fmtCN(ds) + '">' +
+      '<span class="cal-num">' + day + '</span>' +
+      '<span class="cal-bar"></span>' +
+      '<span class="cal-tag">' + (perfect ? '★' : (made ? '补' : '')) + '</span></button>';
+  }
+  h += '</div>';
+  h += '<div class="cal-legend"><span>完成项数</span><span>0</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>5</span></div>';
+  h += '<div class="cal-sum"><span>完美日 <b>' + mPerfect + '</b> 天</span><span>已打卡 <b>' + mChecked + '</b> 天</span><span>达标率 <b>' + (mEligible ? Math.round(mPerfect / mEligible * 100) : 0) + '%</b></span></div>';
+  h += '</section>';
+  h += '<p class="rules" style="padding:0 2px">点任意一天查看当天明细。今天之前的空白项可用「补卡」补上（每月 ' + s.thr.makeupPerMonth + ' 次，本月已用 ' + makeupUsedThisMonth() + ' 次）。</p>';
+  h += '</main>';
+  return h;
+}
+function renderSheet(c) {
+  const ds = ui.daySheet; if (!ds) return '';
+  const s = STATE.settings, cfg = s.thr;
+  const day = STATE.days[ds] || {};
+  const st = statusOf(day, cfg);
+  const isToday = ds === TODAY, past = ds < TODAY, before = ds < s.startDate;
+  const used = makeupUsedThisMonth(), left = Math.max(0, cfg.makeupPerMonth - used);
+  let h = '<div class="sheet-backdrop" data-action="close-sheet"></div><div class="sheet" role="dialog" aria-label="当日明细">';
+  h += '<div class="sheet-handle"></div><h3>' + fmtCN(ds) + ' ' + WD[dow(ds)] + (isToday ? ' · 今天' : '') + '</h3>';
+  h += '<div class="s-sub">得分 ' + (before ? 0 : dayScore(STATE, ds)) + ' 分' + (typeof day.weight === 'number' ? ' · 体重 ' + fmtNum(day.weight) + ' kg' : '') + '</div>';
+  if (before) { h += '<div class="empty">这一天在开始日期之前。</div>'; }
+  else {
+    DAILY_KEYS.forEach(k => {
+      const done = habitDone(day, k, cfg);
+      const made = done && day.madeUp && day.madeUp[k];
+      let right = '';
+      if (done) right = '<span class="pill ok">' + (made ? '补卡' : '已完成') + '</span>';
+      else if (past) right = '<button class="btn small" data-action="makeup" data-key="' + k + '" data-date="' + ds + '" ' + (left <= 0 ? 'disabled' : '') + '>补卡</button>';
+      else right = '<span class="pill">未完成</span>';
+      h += '<div class="srow"><span class="sn">' + HABITS[k].name + '</span><span class="ss ' + (done ? 'ok' : '') + '">' + (k === 'run' && day.run && day.run.km ? fmtNum(day.run.km) + ' km' : '') + '</span>' + right + '</div>';
+    });
+    if (past) h += '<div class="s-sub" style="margin-top:10px">本月补卡剩余 ' + left + '/' + cfg.makeupPerMonth + ' 次（补卡计入日积分与周目标，不计入完美日和连击）</div>';
+    if (isToday) h += '<button class="btn primary wide" style="margin-top:12px" data-action="close-sheet-today">去今日页记录</button>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- 页面：统计 ---------- */
+function renderStats(c) {
+  const s = STATE.settings, cfg = s.thr;
+  const sleepRate = c.elapsedDays ? Math.round(c.sleepOnTime / c.elapsedDays * 100) : 0;
+  let h = '<div class="appbar"><div class="ttl">统计</div><button class="icon-btn" data-action="open-settings" aria-label="设置">' + IC.gear + '</button></div><main class="page">';
+  h += '<section class="card"><div class="hero-label">积分余额</div><div class="big-num">' + fmtInt(c.balance) + '<small>分 ≈ ' + fmtInt(c.balance) + ' 元额度</small></div>' +
+    '<div class="hero-sub muted" style="margin-top:6px">累计获得 ' + fmtInt(c.earned) + ' · 已兑换 ' + fmtInt(c.redeemed) + '</div></section>';
+  h += '<div class="tiles">' +
+    '<div class="tile"><div class="tile-num">' + c.checkedDays + '<small>天</small></div><div class="tile-label">累计打卡</div></div>' +
+    '<div class="tile"><div class="tile-num">' + fmtNum(c.totalRunKm) + '<small>km</small></div><div class="tile-label">累计跑量</div></div>' +
+    '<div class="tile"><div class="tile-num">' + sleepRate + '<small>%</small></div><div class="tile-label">早睡达标率</div></div>' +
+    '</div>';
+
+  // weight
+  h += '<section class="card chart-card"><div class="card-title">体重趋势 <span class="muted">kg · 全部记录</span></div>' + buildWeightChart(c);
+  if (c.weights.length) {
+    h += simpleTable(['日期', '体重(kg)'], c.weights.map(e => [e.date, fmtNum(e.weight)]));
+  }
+  h += '</section>';
+
+  // weekly charts (exclude warmup week)
+  const wks = c.weeks.filter(w => !w.isWarmup).slice(-8);
+  if (!wks.length) {
+    h += '<section class="card"><div class="empty">周目标从 ' + fmtMD(addDays(weekStart(s.startDate), 7)) + ' 那一周开始，届时这里会出现周跑量和达标图表。</div></section>';
+  } else {
+    const runData = wks.map(w => ({
+      label: w.W === weekStart(TODAY) ? '本周' : fmtMD(w.W),
+      value: w.runKm,
+      cap: fmtNum(w.runKm),
+      tipTitle: fmtMD(w.W) + '–' + fmtMD(w.end) + (w.complete ? '' : '（进行中）'),
+      tipVal: fmtNum(w.runKm) + ' km'
+    }));
+    const maxRun = Math.max(cfg.runWeeklyKm, ...wks.map(w => w.runKm), 1);
+    const rsc = niceScale(0, maxRun * 1.15, 4);
+    h += '<section class="card chart-card"><div class="card-title">周跑量 <span class="muted">近 ' + wks.length + ' 周 · km · 目标线 ' + cfg.runWeeklyKm + ' km</span></div>';
+    h += buildBarChart('chart-run', runData, rsc.hi, rsc.ticks, cfg.runWeeklyKm, null, '周跑量柱状图');
+    h += simpleTable(['周开始', '跑量(km)', '是否达标'], wks.map(w => [w.W, fmtNum(w.runKm), w.goals.run ? '是' : '否']));
+    h += '</section>';
+
+    const itemData = wks.map(w => ({
+      label: w.W === weekStart(TODAY) ? '本周' : fmtMD(w.W),
+      value: w.achieved,
+      cap: w.achieved + '/6',
+      tipTitle: fmtMD(w.W) + '–' + fmtMD(w.end) + (w.complete ? '' : '（进行中）'),
+      tipVal: w.achieved + ' / 6 项达标' + (w.perfect ? ' · 周满贯' : '')
+    }));
+    h += '<section class="card chart-card"><div class="card-title">每周达标项数 <span class="muted">近 ' + wks.length + ' 周 · 满分 6 · 线为满贯</span></div>';
+    h += buildBarChart('chart-items', itemData, 6, [0, 2, 4, 6], 6, null, '每周达标项数柱状图');
+    h += simpleTable(['周开始', '达标项数', '周满贯'], wks.map(w => [w.W, w.achieved + '/6', w.perfect ? '是' : '否']));
+    h += '</section>';
+  }
+
+  // monthly
+  if (c.months.length) {
+    h += '<section class="card"><div class="card-title">月度记录</div>';
+    c.months.slice().reverse().forEach(mo => {
+      h += '<div class="wrow"><span class="wn">' + mo.key.slice(2) + '</span><span class="wbar"><i style="width:' + clamp(mo.rate, 0, 100) + '%"></i></span>' +
+        '<span class="wv">' + mo.perfect + '/' + mo.eligible + ' 天 · ' + mo.rate + '%</span><span class="wt">' + (mo.bonus ? IC.check : '') + '</span></div>';
+    });
+    h += '<div class="rules" style="margin-top:4px">月达标率 = 完美日天数 / 已有天数，达到 ' + cfg.monthRate + '% 月底加 ' + s.pts.month + ' 分。</div></section>';
+  }
+  h += '</main>';
+  return h;
+}
+
+/* ---------- 页面：奖励 ---------- */
+function renderRewards(c) {
+  const s = STATE.settings;
+  const cap = s.rewardCap || 0;
+  const capPct = cap > 0 ? clamp(c.monthSpent / cap * 100, 0, 100) : 0;
+  let h = '<div class="appbar"><div class="ttl">奖励</div><button class="icon-btn" data-action="open-settings" aria-label="设置">' + IC.gear + '</button></div><main class="page">';
+  h += '<section class="card"><div class="hero-label">积分余额</div><div class="big-num">' + fmtInt(c.balance) + '</div>' +
+    '<div class="hero-sub muted" style="margin:4px 0 2px">1 积分 = 1 元兑换额度 · 积分不会过期</div>' +
+    '<div class="meter"><i style="width:' + capPct + '%"></i></div>' +
+    '<div class="muted" style="font-size:11.5px">本月已兑换 ' + fmtInt(c.monthSpent) + ' / 软上限 ' + fmtInt(cap) + ' 元</div></section>';
+  ['小', '中', '大'].forEach(tier => {
+    const list = s.rewards.filter(r => r.tier === tier);
+    if (!list.length) return;
+    const names = { '小': '小奖励 · 日常', '中': '中奖励 · 周/月', '大': '大奖励 · 里程碑' };
+    h += '<section class="card"><div class="card-title">' + names[tier] + '</div>';
+    list.forEach(r => {
+      const can = c.balance >= r.cost;
+      h += '<div class="reward-row"><div class="rn"><div class="rname">' + esc(r.name) + '</div><div class="rcost">' + fmtInt(r.cost) + ' 分' + (r.custom ? ' · 自定义' : '') + '</div></div>' +
+        '<button class="btn small ' + (can ? 'primary' : '') + '" data-action="redeem" data-id="' + esc(r.id) + '" ' + (can ? '' : 'disabled') + '>兑换</button></div>';
+    });
+    h += '</section>';
+  });
+  h += '<section class="card"><div class="card-title">添加自定义奖励</div><div class="add-form">' +
+    '<input name="nr-name" type="text" placeholder="奖励名称" maxlength="24"><input name="nr-cost" type="number" inputmode="numeric" placeholder="积分" min="1">' +
+    '<select name="nr-tier"><option value="小">小</option><option value="中">中</option><option value="大">大</option></select>' +
+    '<button class="btn small primary" data-action="add-reward">添加</button></div></section>';
+  h += '<section class="card"><div class="card-title">兑换记录</div>';
+  if (!c.redemptions.length) h += '<div class="empty">还没有兑换过。完成目标攒积分，兑现一份真实的奖励。</div>';
+  else {
+    STATE.redemptions.slice().reverse().forEach(r => {
+      h += '<div class="srow"><span class="sn">' + esc(r.name) + '</span><span class="ss">' + r.date + '</span><span class="pill">-' + fmtInt(r.cost) + ' 分</span></div>';
+    });
+  }
+  h += '</section>';
+  h += '<p class="rules" style="padding:0 2px">兑换先扣积分；季度/年度大奖另设预算，在「目标」页查看解锁条件。</p></main>';
+  return h;
+}
+
+/* ---------- 页面：目标 ---------- */
+function quarterMilestoneRow(q, k, opts) {
+  const key = 'q' + (q.i + 1) + '-' + k;
+  const claimed = q.claimed[k];
+  const auto = opts.auto;
+  let right = '';
+  if (claimed) right = '<span class="pill ok">已领取 ✓ ' + fmtMD(claimed.date) + '</span>';
+  else if (auto) right = '<button class="btn small primary" data-action="claim" data-key="' + key + '" data-kind="' + k + '">领取 +' + STATE.settings.pts.quarter + '</button>';
+  else if (opts.manual) right = '<button class="btn small ghost" data-action="claim" data-key="' + key + '" data-kind="' + k + '" data-manual="1">标记达成</button>';
+  else right = '<span class="pill">进行中</span>';
+  return '<div class="qrow ' + ((auto || claimed) ? 'ok' : '') + '"><span class="qi">' + ((auto || claimed) ? IC.check : '') + '</span>' +
+    '<div class="qtxt"><div class="qname">' + opts.name + '</div><div class="qdesc">' + opts.desc + '</div></div><div class="qright">' + right + '</div></div>';
+}
+function renderGoals(c) {
+  const s = STATE.settings, cfg = s.thr;
+  let h = '<div class="appbar"><div class="ttl">目标</div><button class="icon-btn" data-action="open-settings" aria-label="设置">' + IC.gear + '</button></div><main class="page">';
+  // 减重计划
+  h += '<section class="card">';
+  if (s.weightStart == null) {
+    h += '<div class="card-title">半年减重计划</div><div class="empty">还没填起始体重。到设置里填上现在的体重，系统会算出 -' + cfg.quarterLossKg + 'kg / -' + (cfg.quarterLossKg * 2) + 'kg 的季度里程碑。</div>' +
+      '<button class="btn primary" data-action="open-settings">去设置填写</button>';
+  } else {
+    const goal = s.weightGoal != null ? s.weightGoal : s.weightStart - 12;
+    const cur = c.latestWeight != null ? c.latestWeight : s.weightStart;
+    const lost = Math.max(0, Math.round((s.weightStart - cur) * 10) / 10);
+    const need = Math.round((s.weightStart - goal) * 10) / 10;
+    const pct = need > 0 ? clamp(lost / need * 100, 0, 100) : 100;
+    const q1 = c.quarters[0], q2 = c.quarters[1];
+    h += '<div class="card-title">半年减重计划 <span class="muted">目标日 ' + s.goalDate + '</span></div>' +
+      '<div class="row-between"><div><div class="big-num">' + fmtNum(cur) + '<small>kg 当前</small></div></div>' +
+      '<div class="plan-arrow">起始 ' + fmtNum(s.weightStart) + ' → 目标 <b>' + fmtNum(goal) + ' kg</b>（-' + fmtNum(need) + '）</div></div>' +
+      '<div class="meter"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="row-between muted" style="font-size:11.5px"><span>已减 ' + fmtNum(lost) + ' / ' + fmtNum(need) + ' kg</span><span>' + Math.round(pct) + '%</span></div>' +
+      '<div class="qrow ' + (q1.weightAuto || q1.claimed.weight ? 'ok' : '') + '"><span class="qi">' + ((q1.weightAuto || q1.claimed.weight) ? IC.check : '') + '</span><div class="qtxt"><div class="qname">Q1 ≤ ' + (q1.weightTarget != null ? fmtNum(q1.weightTarget) + ' kg' : '—') + '</div><div class="qdesc">' + fmtMD(q1.end) + ' 前 · 称重记录达到即可</div></div><div class="qright"><span class="pill ' + ((q1.weightAuto || q1.claimed.weight) ? 'ok' : '') + '">' + ((q1.weightAuto || q1.claimed.weight) ? '已达成' : '差 ' + (q1.weightBest != null ? fmtNum(Math.max(0, q1.weightBest - q1.weightTarget)) + ' kg' : '待称重')) + '</span></div></div>' +
+      '<div class="qrow ' + (q2.weightAuto || q2.claimed.weight ? 'ok' : '') + '"><span class="qi">' + ((q2.weightAuto || q2.claimed.weight) ? IC.check : '') + '</span><div class="qtxt"><div class="qname">Q2 ≤ ' + (q2.weightTarget != null ? fmtNum(q2.weightTarget) + ' kg' : '—') + '（回到半年前体重）</div><div class="qdesc">' + fmtMD(q2.end) + ' 前 · 称重记录达到即可</div></div><div class="qright"><span class="pill ' + ((q2.weightAuto || q2.claimed.weight) ? 'ok' : '') + '">' + ((q2.weightAuto || q2.claimed.weight) ? '已达成' : (q2.weightBest != null ? '最低 ' + fmtNum(q2.weightBest) + ' kg' : '待称重')) + '</span></div></div>';
+  }
+  h += '</section>';
+
+  // 季度
+  h += '<h2 class="sec">季度里程碑</h2>';
+  c.quarters.forEach(q => {
+    const stLabel = q.status === 'future' ? '未开始' : (q.status === 'ended' ? '已结束' : '进行中');
+    h += '<section class="card qcard"><div class="q-head"><div class="q-title">Q' + (q.i + 1) + ' <span class="muted" style="font-weight:400;font-size:11.5px">' + stLabel + '</span></div><div class="q-period">' + fmtMD(q.start) + ' – ' + fmtMD(q.end) + '</div></div>';
+    h += quarterMilestoneRow(q, 'weight', {
+      auto: q.weightAuto, name: '体重：' + (q.weightTarget != null ? '≤ ' + fmtNum(q.weightTarget) + ' kg' : '未设起始体重'),
+      desc: q.weightBest != null ? '已记录最低 ' + fmtNum(q.weightBest) + ' kg' : '季度内称重达到目标体重'
+    });
+    h += quarterMilestoneRow(q, 'sleep', { auto: q.auto.sleep, name: '早睡：达标周 ≥ ' + q.sleepTarget + ' 周', desc: '已完成 ' + q.doneWeeks + ' 周 · 已达标 ' + q.sleepWeeks + ' 周' });
+    h += quarterMilestoneRow(q, 'sport', { auto: q.auto.sport, name: '运动：周满贯 ≥ ' + q.perfectTarget + ' 周', desc: '已完成 ' + q.doneWeeks + ' 周 · 已满贯 ' + q.perfectWeeks + ' 周' });
+    h += quarterMilestoneRow(q, 'language', { auto: false, manual: q.status !== 'future', name: '语言：季度自评达成', desc: '英语 C1 商务场景 / 印地语 B1 日常对话（季度末自评）' });
+    if (q.allClaimed) h += '<div class="q-unlock">🏆 季度大奖已解锁：预算 1500–2000 元的体验（短途旅行 / 好酒店 / 课程）</div>';
+    else h += '<div class="rules" style="margin-top:6px">4 项里程碑全部领取 → 解锁季度大奖（1500–2000 元体验），每项 +' + s.pts.quarter + ' 分。</div>';
+    h += '</section>';
+  });
+
+  // 年度
+  h += '<h2 class="sec">年度目标</h2>';
+  const an = c.annual;
+  h += '<section class="card"><div class="card-title">年度目标 <span class="muted">截至 ' + an.end + '</span></div>';
+  an.items.forEach(it => {
+    h += '<div class="prog-line"><span class="qi" style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:' + (it.done ? 'var(--good)' : 'var(--surface-2)') + ';color:' + (it.done ? '#fff' : 'var(--muted)') + '">' + (it.done ? IC.check : '') + '</span>' +
+      '<div class="pn"><div>' + it.name + '</div><div class="muted" style="font-size:11.5px">' + it.detail + '</div></div>' +
+      (it.pct != null ? '<span class="pm ' + (it.done ? 'ok' : '') + '"><i style="width:' + clamp(it.pct, 0, 100) + '%"></i></span>' : '') +
+      (it.manual && !it.done ? '<button class="btn small ghost" data-action="annual-claim" data-key="' + it.key + '">标记达成</button>' : '') +
+      '</div>';
+  });
+  if (an.unlocked) h += '<div class="q-unlock">🎖️ 年度大奖已解锁：预算 5000–10000 元的旅行 / 大件</div>';
+  else h += '<div class="rules" style="margin-top:6px">5 项全部达成 → 解锁年度大奖（5000–10000 元旅行 / 大件，独立预算）。</div>';
+  h += '</section>';
+
+  // badges
+  h += '<h2 class="sec">徽章</h2><div class="badges">';
+  c.badges.forEach(b => {
+    h += '<div class="badge ' + (b.unlocked ? '' : 'locked') + '" title="' + esc(b.desc) + '"><span class="b-ico">' + b.icon + '</span><span class="b-name">' + esc(b.name) + '</span>' +
+      (b.unlocked && b.date ? '<span class="b-date">' + fmtMD(b.date) + '</span>' : '<span class="b-date">未解锁</span>') + '</div>';
+  });
+  h += '</div></main>';
+  return h;
+}
+
+/* ---------- 页面：设置 ---------- */
+function fldNum(id, label, val, step) {
+  return '<label class="fld"><span>' + label + '</span><input id="' + id + '" type="number" inputmode="decimal" step="' + (step || 1) + '" value="' + (val == null ? '' : val) + '"></label>';
+}
+function renderSettings() {
+  const s = STATE.settings, cfg = s.thr, p = s.pts;
+  let h = '<div class="appbar"><div class="ttl">设置</div><button class="icon-btn" data-action="close-settings" aria-label="返回">' + IC.close + '</button></div><main class="page">';
+  h += '<section class="card"><div class="card-title">基本</div><div class="grid2">' +
+    '<label class="fld"><span>开始日期</span><input id="set-start" type="date" value="' + s.startDate + '"></label>' +
+    '<label class="fld"><span>早睡截止时间</span><input id="set-cutoff" type="time" value="' + s.sleepCutoff + '"></label>' +
+    fldNum('set-wstart', '起始体重（kg）', s.weightStart, 0.1) +
+    fldNum('set-wgoal', '目标体重（kg）', s.weightGoal, 0.1) +
+    '<label class="fld"><span>目标日期</span><input id="set-goaldate" type="date" value="' + s.goalDate + '"></label>' +
+    fldNum('set-cap', '月兑换软上限（元）', s.rewardCap) +
+    '</div><div class="rules" style="margin-top:8px">目标体重留空时按「起始体重 - 12kg」自动计算。</div></section>';
+  h += '<section class="card"><div class="card-title">达标阈值</div><div class="grid2">' +
+    fldNum('t-strengthMin', '力训达标（分钟）', cfg.strengthMin) +
+    fldNum('t-runDailyKm', '每日跑步（km）', cfg.runDailyKm, 0.1) +
+    fldNum('t-run10Km', '10km 加奖触发（km）', cfg.run10Km, 0.1) +
+    fldNum('t-runWeeklyKm', '周跑量目标（km）', cfg.runWeeklyKm, 0.1) +
+    fldNum('t-sleepWeeklyDays', '早睡周达标天数', cfg.sleepWeeklyDays) +
+    fldNum('t-dietWeeklyDays', '饮食周达标天数', cfg.dietWeeklyDays) +
+    fldNum('t-learnWeeklyDays', '学习周达标天数', cfg.learnWeeklyDays) +
+    fldNum('t-learnMin', '学习每日（分钟）', cfg.learnMin) +
+    fldNum('t-weighWeeklyCount', '称重周次数', cfg.weighWeeklyCount) +
+    fldNum('t-monthRate', '月达标率（%）', cfg.monthRate) +
+    fldNum('t-makeupPerMonth', '每月补卡次数', cfg.makeupPerMonth) +
+    fldNum('t-quarterLossKg', '季度减重（kg）', cfg.quarterLossKg, 0.1) +
+    fldNum('t-quarterSleepWeeks', '季度早睡达标周', cfg.quarterSleepWeeks) +
+    fldNum('t-quarterPerfectWeeks', '季度满贯周', cfg.quarterPerfectWeeks) +
+    fldNum('t-annualRunKm', '年度跑量（km）', cfg.annualRunKm) +
+    fldNum('t-annualStrengthDays', '年度力训（次）', cfg.annualStrengthDays) +
+    fldNum('t-annualSleepPct', '年度早睡周达标率（%）', cfg.annualSleepPct) +
+    '</div></section>';
+  h += '<section class="card"><div class="card-title">积分规则</div><div class="grid2">' +
+    fldNum('p-item', '每日每项', p.item) +
+    fldNum('p-perfect', '完美日额外', p.perfect) +
+    fldNum('p-run10', '单日 10km', p.run10) +
+    fldNum('p-weekly', '周每项目标', p.weekly) +
+    fldNum('p-weighWeekly', '周称重', p.weighWeekly) +
+    fldNum('p-weeklyPerfect', '周满贯', p.weeklyPerfect) +
+    fldNum('p-streak7', '连续 7 天', p.streak7) +
+    fldNum('p-streak14', '连续 14 天', p.streak14) +
+    fldNum('p-streak30', '连续 30 天', p.streak30) +
+    fldNum('p-streak4w', '连续 4 周满贯', p.streak4w) +
+    fldNum('p-streak12w', '连续 12 周满贯', p.streak12w) +
+    fldNum('p-month', '月度达标', p.month) +
+    fldNum('p-quarter', '季度里程碑', p.quarter) +
+    '</div></section>';
+  h += '<section class="card"><div class="card-title">数据备份</div><div class="dl">' +
+    '<button class="btn" data-action="export">导出备份文件</button>' +
+    '<button class="btn" data-action="copy-backup">复制备份文本</button>' +
+    '<label class="btn">选择备份文件导入<input type="file" id="import-file" accept=".json,application/json" hidden></label>' +
+    '</div>' +
+    '<details style="margin-top:10px"><summary class="muted" style="font-size:12px">粘贴备份文本导入</summary>' +
+    '<textarea id="import-text" placeholder="把备份 JSON 粘贴到这里"></textarea><button class="btn small" data-action="import-text">导入文本</button></details>' +
+    '<div class="rules" style="margin-top:10px">数据保存在手机浏览器本地（localStorage），换手机或清理浏览器前请先导出备份。</div>' +
+    '<button class="btn danger wide" style="margin-top:10px" data-action="reset">清空所有数据</button></section>';
+  h += '<div class="savebar"><button class="btn primary wide" data-action="save-settings">保存设置</button></div>';
+  h += '</main>';
+  return h;
+}
+
+/* ---------- 渲染主入口 ---------- */
+function navHTML() {
+  const items = [
+    ['today', '今日', IC.navToday], ['calendar', '日历', IC.navCal], ['stats', '统计', IC.navStats],
+    ['rewards', '奖励', IC.navGift], ['goals', '目标', IC.navTarget]
+  ];
+  let h = '<nav class="bottomnav" aria-label="主导航">';
+  items.forEach(it => {
+    h += '<button data-action="nav" data-tab="' + it[0] + '" class="' + (ui.tab === it[0] ? 'active' : '') + '" aria-current="' + (ui.tab === it[0] ? 'page' : 'false') + '">' + it[2] + '<span>' + it[1] + '</span></button>';
+  });
+  return h + '</nav>';
+}
+function render() {
+  const c = compute();
+  LAST = c;
+  CHART_DATA = {};
+  let html;
+  if (ui.settings) {
+    html = renderSettings();
+  } else {
+    let page = '';
+    if (ui.tab === 'today') page = renderToday(c);
+    else if (ui.tab === 'calendar') page = renderCalendar(c);
+    else if (ui.tab === 'stats') page = renderStats(c);
+    else if (ui.tab === 'rewards') page = renderRewards(c);
+    else if (ui.tab === 'goals') page = renderGoals(c);
+    html = page + navHTML();
+  }
+  if (ui.daySheet) html += renderSheet(c);
+  if (ui.toast) html += '<div id="toast" class="toast" role="status">' + esc(ui.toast) + '</div>';
+  document.getElementById('app').innerHTML = html;
+  bindCharts();
+}
+function bindCharts() {
+  const wd = CHART_DATA.weight;
+  if (wd) {
+    const svg = document.getElementById('chart-weight');
+    const hit = document.getElementById('chart-weight-hit');
+    const cross = document.getElementById('w-cross');
+    const fdot = document.getElementById('w-focus');
+    if (svg && hit) {
+      const move = ev => {
+        const r = svg.getBoundingClientRect();
+        const sx = (ev.clientX - r.left) / r.width * wd.W;
+        let best = 0, bd = 1e9;
+        wd.pts.forEach((p, i) => { const dd = Math.abs(p.x - sx); if (dd < bd) { bd = dd; best = i; } });
+        const p = wd.pts[best];
+        cross.setAttribute('x1', p.x); cross.setAttribute('x2', p.x); cross.setAttribute('visibility', 'visible');
+        fdot.setAttribute('cx', p.x); fdot.setAttribute('cy', p.y); fdot.setAttribute('visibility', 'visible');
+        showTip(fmtCN(p.date), fmtNum(p.weight) + ' kg', ev.clientX, ev.clientY);
+      };
+      hit.addEventListener('pointermove', move);
+      hit.addEventListener('pointerdown', move);
+      hit.addEventListener('pointerleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); fdot.setAttribute('visibility', 'hidden'); });
+    }
+  }
+  ['chart-run', 'chart-items'].forEach(id => {
+    const bd = CHART_DATA[id]; const svg = document.getElementById(id);
+    if (!bd || !svg) return;
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const sx = (ev.clientX - r.left) / r.width * bd.W;
+      const idx = clamp(Math.floor((sx - bd.padL) / bd.band), 0, bd.data.length - 1);
+      const item = bd.data[idx]; if (!item) return;
+      showTip(item.tipTitle, item.tipVal, ev.clientX, ev.clientY);
+    };
+    svg.addEventListener('pointermove', move);
+    svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', hideTip);
+  });
+}
+
+/* ---------- 操作 ---------- */
+function applyDayChange(fn, okMsg) {
+  const before = dayScore(STATE, TODAY);
+  fn();
+  const after = dayScore(STATE, TODAY);
+  save();
+  const diff = after - before;
+  ui.toast = diff > 0 ? (okMsg + ' +' + diff + ' 分') : (diff < 0 ? (okMsg + ' ' + diff + ' 分') : okMsg);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { ui.toast = ''; render(); }, 1400);
+  render();
+}
+function toggleHabit(key) {
+  const cfg = STATE.settings.thr;
+  const d = ensureDay(TODAY);
+  if (key === 'strength') {
+    const on = !(d.strength && d.strength.done);
+    applyDayChange(() => { d.strength = Object.assign({}, d.strength || {}, { done: on }); if (!on) delete d.madeUp?.strength; }, on ? '力训已打卡' : '已取消力训');
+  } else if (key === 'learn') {
+    const on = !(d.learn && d.learn.done);
+    applyDayChange(() => { d.learn = Object.assign({}, d.learn || {}, { done: on }); }, on ? '学习已打卡' : '已取消学习');
+  } else if (key === 'sleep') {
+    const on = !(d.sleep && d.sleep.onTime);
+    applyDayChange(() => {
+      d.sleep = Object.assign({}, d.sleep || {}, { onTime: on });
+      if (!on) { d.sleep.time = ''; }
+    }, on ? '早睡已打卡' : '已取消早睡');
+  } else if (key === 'run') {
+    const km = Number(d.run && d.run.km) || 0;
+    const on = km < cfg.runDailyKm - 1e-9;
+    applyDayChange(() => {
+      d.run = Object.assign({}, d.run || {}, { km: on ? Math.max(km, cfg.runDailyKm) : 0 });
+    }, on ? '跑步已打卡' : '已取消跑步');
+  } else if (key === 'diet') {
+    const all = d.diet && d.diet.regular && d.diet.protein && d.diet.nosugar;
+    applyDayChange(() => {
+      d.diet = { regular: !all, protein: !all, nosugar: !all };
+    }, all ? '已取消饮食打卡' : '饮食三条已打卡');
+  }
+}
+function applyMakeup(ds, key) {
+  const cfg = STATE.settings.thr;
+  if (makeupUsedThisMonth() >= cfg.makeupPerMonth) { toast('本月补卡次数已用完'); return; }
+  if (ds === TODAY || ds > TODAY) return;
+  const day = ensureDay(ds);
+  if (habitDone(day, key, cfg)) return;
+  day.madeUp = day.madeUp || {};
+  day.madeUp[key] = true;
+  if (key === 'strength') day.strength = Object.assign({}, day.strength || {}, { done: true });
+  if (key === 'run') day.run = Object.assign({}, day.run || {}, { km: Math.max(Number(day.run && day.run.km) || 0, cfg.runDailyKm) });
+  if (key === 'sleep') day.sleep = Object.assign({}, day.sleep || {}, { onTime: true });
+  if (key === 'diet') day.diet = { regular: true, protein: true, nosugar: true };
+  if (key === 'learn') day.learn = Object.assign({}, day.learn || {}, { done: true });
+  save(); toast('已补卡：' + HABITS[key].name + '（本月还剩 ' + Math.max(0, cfg.makeupPerMonth - makeupUsedThisMonth()) + ' 次）'); render();
+}
+function claimQuarter(key, kind, manual) {
+  if (STATE.claims[key]) return;
+  if (manual && !window.confirm('确认已完成本季度语言自评（英语 C1 商务场景 / 印地语 B1 日常对话）？')) return;
+  STATE.claims[key] = { date: TODAY, points: Number(STATE.settings.pts.quarter) || 0 };
+  save(); toast('已领取 +' + STATE.settings.pts.quarter + ' 分'); render();
+}
+function redeemReward(id) {
+  const r = STATE.settings.rewards.find(x => x.id === id); if (!r) return;
+  const c = LAST || compute();
+  if (c.balance < r.cost) { toast('积分不够，还差 ' + fmtInt(r.cost - c.balance) + ' 分'); return; }
+  if (!window.confirm('确认用 ' + r.cost + ' 积分兑换「' + r.name + '」？')) return;
+  STATE.redemptions.push({ id: 'rd' + Date.now().toString(36), rewardId: r.id, name: r.name, cost: Number(r.cost), date: TODAY });
+  save(); toast('已兑换：' + r.name + ' -' + r.cost + ' 分'); render();
+}
+function addReward() {
+  const nameEl = document.querySelector('input[name=nr-name]');
+  const costEl = document.querySelector('input[name=nr-cost]');
+  const tierEl = document.querySelector('select[name=nr-tier]');
+  if (!nameEl || !costEl) return;
+  const name = nameEl.value.trim(); const cost = Math.round(Number(costEl.value));
+  if (!name) { toast('请填写奖励名称'); return; }
+  if (!(cost > 0)) { toast('请填写正确积分'); return; }
+  STATE.settings.rewards.push({ id: 'c' + Date.now().toString(36), name, cost, tier: (tierEl && tierEl.value) || '小', custom: true });
+  save(); toast('已添加奖励：' + name); render();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '自律成长表-备份-' + TODAY + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('已导出备份文件');
+}
+function importData(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { toast('备份格式不对，导入失败'); return; }
+  if (!obj || typeof obj !== 'object' || !obj.settings || !obj.days) { toast('这不是自律成长表的备份文件'); return; }
+  if (!window.confirm('导入会覆盖当前所有数据，确认继续？')) return;
+  STATE = normalize(obj); save(); ui.settings = false; ui.daySheet = null; toast('备份已导入'); render();
+}
+function readNum(id, old) {
+  const el = document.getElementById(id); if (!el) return old;
+  const v = parseFloat(el.value);
+  return isNaN(v) ? old : v;
+}
+function saveSettings() {
+  const s = STATE.settings;
+  const startEl = document.getElementById('set-start');
+  if (startEl && startEl.value) s.startDate = startEl.value;
+  const cutEl = document.getElementById('set-cutoff');
+  if (cutEl && cutEl.value) s.sleepCutoff = cutEl.value;
+  const wsEl = document.getElementById('set-wstart');
+  const wsRaw = wsEl && wsEl.value !== '' ? parseFloat(wsEl.value) : NaN;
+  s.weightStart = isNaN(wsRaw) ? null : wsRaw;
+  const wgEl = document.getElementById('set-wgoal');
+  const wgRaw = wgEl && wgEl.value !== '' ? parseFloat(wgEl.value) : NaN;
+  s.weightGoal = isNaN(wgRaw) ? (s.weightStart != null ? Math.round((s.weightStart - 12) * 10) / 10 : null) : wgRaw;
+  const gdEl = document.getElementById('set-goaldate');
+  if (gdEl && gdEl.value) s.goalDate = gdEl.value;
+  s.rewardCap = readNum('set-cap', s.rewardCap);
+  const thr = s.thr, pts = s.pts;
+  const T = [['strengthMin', 't-strengthMin'], ['runDailyKm', 't-runDailyKm'], ['run10Km', 't-run10Km'], ['runWeeklyKm', 't-runWeeklyKm'], ['sleepWeeklyDays', 't-sleepWeeklyDays'], ['dietWeeklyDays', 't-dietWeeklyDays'], ['learnWeeklyDays', 't-learnWeeklyDays'], ['learnMin', 't-learnMin'], ['weighWeeklyCount', 't-weighWeeklyCount'], ['monthRate', 't-monthRate'], ['makeupPerMonth', 't-makeupPerMonth'], ['quarterLossKg', 't-quarterLossKg'], ['quarterSleepWeeks', 't-quarterSleepWeeks'], ['quarterPerfectWeeks', 't-quarterPerfectWeeks'], ['annualRunKm', 't-annualRunKm'], ['annualStrengthDays', 't-annualStrengthDays'], ['annualSleepPct', 't-annualSleepPct']];
+  T.forEach(p => { thr[p[0]] = readNum(p[1], thr[p[0]]); });
+  const P = [['item', 'p-item'], ['perfect', 'p-perfect'], ['run10', 'p-run10'], ['weekly', 'p-weekly'], ['weighWeekly', 'p-weighWeekly'], ['weeklyPerfect', 'p-weeklyPerfect'], ['streak7', 'p-streak7'], ['streak14', 'p-streak14'], ['streak30', 'p-streak30'], ['streak4w', 'p-streak4w'], ['streak12w', 'p-streak12w'], ['month', 'p-month'], ['quarter', 'p-quarter']];
+  P.forEach(p => { pts[p[0]] = readNum(p[1], pts[p[0]]); });
+  save(); ui.settings = false; toast('设置已保存'); render();
+}
+function bindGlobalEvents() {
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const act = el.dataset.action;
+    if (act === 'nav') { ui.tab = el.dataset.tab; ui.daySheet = null; ui.settings = false; hideTip(); render(); window.scrollTo(0, 0); return; }
+    if (act === 'open-settings') { ui.settings = true; ui.daySheet = null; render(); window.scrollTo(0, 0); return; }
+    if (act === 'close-settings') { ui.settings = false; render(); window.scrollTo(0, 0); return; }
+    if (act === 'toggle') { toggleHabit(el.dataset.key); return; }
+    if (act === 'toggle-diet') {
+      const f = el.dataset.field; const d = ensureDay(TODAY);
+      const diet = Object.assign({ regular: false, protein: false, nosugar: false }, d.diet || {});
+      const allBefore = diet.regular && diet.protein && diet.nosugar;
+      applyDayChange(() => { diet[f] = !diet[f]; d.diet = diet; }, allBefore ? '饮食打卡已更新' : '饮食打卡已更新');
+      return;
+    }
+    if (act === 'set-run') {
+      const km = parseFloat(el.dataset.km) || 0; const d = ensureDay(TODAY);
+      applyDayChange(() => { d.run = Object.assign({}, d.run || {}, { km }); }, '跑步 ' + km + ' km 已记录');
+      return;
+    }
+    if (act === 'cal-prev') { ui.calMonth = addMonths(ui.calMonth + '-01', -1).slice(0, 7); render(); return; }
+    if (act === 'cal-next') { ui.calMonth = addMonths(ui.calMonth + '-01', 1).slice(0, 7); render(); return; }
+    if (act === 'open-day') { ui.daySheet = el.dataset.date; render(); return; }
+    if (act === 'close-sheet') { ui.daySheet = null; render(); return; }
+    if (act === 'close-sheet-today') { ui.daySheet = null; ui.tab = 'today'; render(); window.scrollTo(0, 0); return; }
+    if (act === 'makeup') { applyMakeup(el.dataset.date, el.dataset.key); return; }
+    if (act === 'redeem') { redeemReward(el.dataset.id); return; }
+    if (act === 'add-reward') { addReward(); return; }
+    if (act === 'claim') { claimQuarter(el.dataset.key, el.dataset.kind, el.dataset.manual === '1'); return; }
+    if (act === 'annual-claim') {
+      const k = el.dataset.key;
+      if (k === 'language' && !STATE.annualClaims.language) {
+        if (window.confirm('确认英语 C1 商务场景 + 印地语 B1 日常对话自评达成？')) { STATE.annualClaims.language = TODAY; save(); toast('已标记语言年度目标达成'); render(); }
+      }
+      return;
+    }
+    if (act === 'export') { exportBackup(); return; }
+    if (act === 'copy-backup') {
+      const txt = JSON.stringify(STATE);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('备份文本已复制'), () => toast('复制失败，请用导出备份文件')).catch(() => toast('复制失败，请用导出备份文件'));
+      else toast('当前环境不支持复制，请用导出备份文件');
+      return;
+    }
+    if (act === 'import-text') {
+      const ta = document.getElementById('import-text');
+      if (ta && ta.value.trim()) importData(ta.value.trim()); else toast('请先粘贴备份文本');
+      return;
+    }
+    if (act === 'reset') {
+      if (window.confirm('确定要清空所有打卡、积分和设置吗？此操作不可恢复，建议先导出备份。')) {
+        if (window.confirm('再确认一次：清空后无法恢复。继续？')) {
+          STATE = defaultState(); save(); ui.settings = false; ui.daySheet = null; ui.tab = 'today'; toast('已清空'); render();
+        }
+      }
+      return;
+    }
+    if (act === 'save-settings') { saveSettings(); return; }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target.closest('[data-change]');
+    if (el) {
+      const kind = el.dataset.change;
+      const d = ensureDay(TODAY);
+      if (kind === 'run-km') {
+        let v = parseFloat(el.value); if (isNaN(v) || v < 0) v = 0; v = Math.min(200, Math.round(v * 10) / 10);
+        const before = dayScore(STATE, TODAY);
+        d.run = Object.assign({}, d.run || {}, { km: v });
+        const after = dayScore(STATE, TODAY);
+        save(); render();
+        const diff = after - before;
+        let msg = v > 0 ? '跑步 ' + fmtNum(v) + ' km 已记录' : '已清除跑步';
+        if (diff !== 0) msg += '（' + (diff > 0 ? '+' : '') + diff + ' 分）';
+        toast(msg);
+      } else if (kind === 'sleep-time') {
+        const v = el.value;
+        d.sleep = Object.assign({}, d.sleep || {});
+        if (v) { d.sleep.time = v; d.sleep.onTime = v <= STATE.settings.sleepCutoff; }
+        else { d.sleep.time = ''; d.sleep.onTime = false; }
+        save(); render();
+        toast(v ? (d.sleep.onTime ? '已记录 ' + v + '，准时 ✓' : '已记录 ' + v + '，晚于 ' + STATE.settings.sleepCutoff) : '已清空入睡时间');
+      } else if (kind === 'weight') {
+        const v = parseFloat(el.value);
+        if (isNaN(v)) { delete d.weight; save(); render(); toast('已清除今日体重'); }
+        else if (v < 20 || v > 300) { toast('体重数值看起来不对，未保存'); render(); }
+        else { d.weight = Math.round(v * 10) / 10; save(); render(); toast('体重已记录 ' + fmtNum(d.weight) + ' kg'); }
+      }
+      return;
+    }
+    if (e.target && e.target.id === 'import-file') {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => importData(String(reader.result || ''));
+      reader.readAsText(f);
+    }
+  });
+}
+
+/* ---------- 启动 ---------- */
+if (typeof document !== 'undefined') {
+  bindGlobalEvents();
+  render();
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+}
+</script>
+</body>
+</html>
